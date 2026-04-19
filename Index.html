@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HGZY ULTRA AI - FIREBASE INTEGRATED</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap');
+
+        *{margin:0;padding:0;box-sizing:border-box;user-select:none}
+        body{background:#000;overflow:hidden;height:100vh;width:100%; font-family: 'Rajdhani', sans-serif;}
+        iframe{width:100%;height:100%;border:none;z-index: 1;}
+
+        /* ANIMATED BACKGROUND */
+        .petals-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+        }
+        .petal {
+            position: absolute;
+            background: linear-gradient(45deg, #00ff00, #004400);
+            border-radius: 150% 10% 150% 10%;
+            opacity: 0.3;
+            animation: petalFall linear infinite;
+        }
+        @keyframes petalFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* COMPACT RGB FLOATING PANEL */
+        .sig-box {
+            position: fixed;
+            top: 30px; left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            background: rgba(0, 10, 0, 0.96);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 12px;
+            z-index: 9999;
+            text-align: center;
+            touch-action: none;
+            border: 2px solid transparent;
+            background-image: linear-gradient(rgba(0, 10, 0, 0.96), rgba(0, 10, 0, 0.96)), 
+                              linear-gradient(135deg, #00ff00, #ff00ff, #00ffff);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            background-size: 300% 300%;
+            animation: rgbBorder 5s linear infinite;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.7);
+        }
+
+        @keyframes rgbBorder {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 300% 50%; }
+        }
+
+        .mini-title { 
+            font-family: 'Orbitron'; font-size: 11px; color: #00ff00; 
+            margin-bottom: 8px; display: block; letter-spacing: 1px;
+        }
+        #passInput {
+            width: 100%; padding: 6px; margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(0, 255, 0, 0.3);
+            color: #fff; border-radius: 8px; text-align: center; outline: none;
+            font-size: 11px;
+        }
+        .btn-small {
+            background: #00ff00; color: #000; border: none; padding: 6px;
+            width: 100%; font-weight: 900; border-radius: 8px; cursor: pointer;
+            font-family: 'Orbitron'; font-size: 9px;
+            transition: 0.2s;
+        }
+
+        #liveClock {
+            font-family: 'Orbitron'; color: #ff3131; font-size: 16px;
+            font-weight: 900; margin-bottom: 5px;
+        }
+        #secondShow { 
+            font-size: 10px; color: #00ff00; font-weight: bold;
+            margin-bottom: 10px; display: block;
+            background: rgba(0, 255, 0, 0.1); padding: 3px; border-radius: 5px;
+        }
+
+        #signalResult {
+            height: 45px; margin-bottom: 8px;
+            display: flex; justify-content: center; align-items: center;
+            background: rgba(255, 255, 255, 0.03); border-radius: 10px;
+        }
+        .letter {
+            font-family: 'Orbitron'; font-size: 26px;
+            font-weight: 900; margin: 0 2px;
+            filter: drop-shadow(0 0 10px currentColor);
+        }
+
+        .SMALL .letter { color: #ffff00; }
+        .BIG .letter { color: #ff0055; }
+
+        .period-info {
+            font-size: 11px; color: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 5px;
+        }
+        #periodId { color: #00ff00; font-family: 'Orbitron'; }
+        
+        #smartLoader {
+            font-family: 'Orbitron'; font-size: 10px; color: #00ffff;
+            height: 45px; display: none; align-items: center; justify-content: center;
+            letter-spacing: 1px; animation: pulse 1s infinite;
+        }
+        @keyframes pulse { 50% { opacity: 0.3; } }
+    </style>
+</head>
+<body>
+
+<div class="petals-container" id="petals"></div>
+
+<iframe src="https://hgnice.bet/#/register?invitationCode=511711502736"></iframe>
+
+<div id="sigBox" class="sig-box">
+    <div id="passUI">
+        <span class="mini-title">AI TERMINAL</span>
+        <input type="password" id="passInput" placeholder="ACCESS KEY">
+        <button class="btn-small" onclick="login()">BOOT SYSTEM</button>
+    </div>
+
+    <div id="mainUI" style="display:none">
+        <div id="liveClock">00:00:00</div>
+        <div id="secondShow">ANALYSIS ACTIVE</div>
+        
+        <div id="smartLoader">CALCULATING...</div>
+        
+        <div id="resultContainer">
+            <div id="signalResult">---</div>
+            <div class="period-info">PERIOD: <span id="periodId">0000</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- Firebase Initialization ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyBPBQOeApFZQwGX8G4mZxhY5C2jjN6VWmU",
+      authDomain: "dkwin-panel-ai.firebaseapp.com",
+      databaseURL: "https://dkwin-panel-ai-default-rtdb.firebaseio.com",
+      projectId: "dkwin-panel-ai",
+      storageBucket: "dkwin-panel-ai.firebasestorage.app",
+      messagingSenderId: "925573387640",
+      appId: "1:925573387640:web:8faf648b0b89933c89e48d",
+      measurementId: "G-X3ZFCRWEH8"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    // --- Core UI Functions ---
+    function updateClock() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('liveClock').innerText = `${h}:${m}:${s}`;
+    }
+    setInterval(updateClock, 1000);
+
+    function createPetal() {
+        const container = document.getElementById('petals');
+        const petal = document.createElement('div');
+        petal.classList.add('petal');
+        const size = Math.random() * 5 + 2 + 'px';
+        petal.style.width = size; petal.style.height = size;
+        petal.style.left = Math.random() * 100 + 'vw';
+        petal.style.animationDuration = Math.random() * 2 + 3 + 's';
+        container.appendChild(petal);
+        setTimeout(() => petal.remove(), 5000);
+    }
+    setInterval(createPetal, 600);
+
+    function login() {
+        const input = document.getElementById('passInput').value;
+        if(input === "AIVIP100") {
+            document.getElementById('passUI').style.display = 'none';
+            document.getElementById('mainUI').style.display = 'block';
+            startPredictor();
+        } else { alert("ACCESS DENIED"); }
+    }
+
+    function displayResult(text) {
+        const resEl = document.getElementById('signalResult');
+        resEl.innerHTML = '';
+        resEl.className = text;
+        text.split('').forEach(char => {
+            const span = document.createElement('span');
+            span.innerText = char;
+            span.classList.add('letter');
+            resEl.appendChild(span);
+        });
+    }
+
+    // --- Prediction Engine with Firebase ---
+    let lastSentPeriod = "";
+
+    function startPredictor() {
+        setInterval(() => {
+            const now = new Date();
+            const totalSeconds = (now.getUTCHours() * 3600) + (now.getUTCMinutes() * 60) + now.getUTCSeconds();
+            const periodCount = Math.floor(totalSeconds / 30) + 1;
+            const shortPeriod = String(periodCount).slice(-4);
+            const remaining = 30 - (now.getUTCSeconds() % 30);
+
+            document.getElementById('secondShow').innerText = "NEXT SYNC: " + remaining + "s";
+
+            if (remaining <= 5) {
+                document.getElementById('smartLoader').style.display = 'flex';
+                document.getElementById('resultContainer').style.display = 'none';
+            } else {
+                document.getElementById('smartLoader').style.display = 'none';
+                document.getElementById('resultContainer').style.display = 'block';
+                
+                if (lastSentPeriod !== shortPeriod) {
+                    // Try to get data from Firebase first, fallback to logic
+                    database.ref('current_signal').once('value').then((snapshot) => {
+                        const data = snapshot.val();
+                        let result;
+                        
+                        if (data && data.period === shortPeriod) {
+                            result = data.result; // Use Firebase result if matches period
+                        } else {
+                            const logic = (periodCount * 7 + 11) % 10;
+                            result = (logic >= 5) ? "BIG" : "SMALL";
+                        }
+                        
+                        displayResult(result);
+                        document.getElementById('periodId').innerText = shortPeriod;
+                        lastSentPeriod = shortPeriod;
+                    });
+                }
+            }
+        }, 1000);
+    }
+
+    // Floating Panel Drag
+    const box = document.getElementById('sigBox');
+    let offX, offY, isDown = false;
+    box.addEventListener('touchstart', (e) => {
+        isDown = true;
+        offX = e.touches[0].clientX - box.offsetLeft;
+        offY = e.touches[0].clientY - box.offsetTop;
+    }, {passive: true});
+    
+    document.addEventListener('touchmove', (e) => {
+        if(!isDown) return;
+        box.style.left = (e.touches[0].clientX - offX) + 'px';
+        box.style.top = (e.touches[0].clientY - offY) + 'px';
+        box.style.transform = "none";
+    }, {passive: true});
+    
+    document.addEventListener('touchend', () => isDown = false);
+</script>
+
+</body>
+</html>
